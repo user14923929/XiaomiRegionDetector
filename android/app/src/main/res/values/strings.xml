@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Xiaomi Region Detector</string>
+    <string name="build_label">Build number</string>
+    <string name="build_hint">e.g. V14.0.5.0.TKLMIXM</string>
+    <string name="detect">Detect region</string>
+    <string name="region_label">Region</string>
+    <string name="code_label">Region code</string>
+    <string name="unsupported_title">Unsupported device</string>
+    <string name="unsupported_message">XRD is built for Xiaomi devices. This device reports a different manufacturer, so the app cannot run here.</string>
+    <string name="close">Close</string>
+    <string name="err_format">Unsupported build number format. Expected something like V14.0.5.0.TKLMIXM.</string>
+    <string name="err_unknown">Unknown region code: %1$s</string>
+</resources>

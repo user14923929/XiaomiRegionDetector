@@ -1,0 +1,17 @@
+Source: xiaomi-region-detector
+Section: utils
+Priority: optional
+Maintainer: user14923929 <user14923929@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all
+Standards-Version: 4.6.2
+Homepage: https://github.com/user14923929/XiaomiRegionDetector
+Rules-Requires-Root: no
+
+Package: xiaomi-region-detector
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}
+Recommends: adb
+Description: detect the firmware region of a Xiaomi device
+ Xiaomi Region Detector (XRD) decodes a Xiaomi build number such as
+ V14.0.5.0.TKLMIXM into a firmware region. The "xrd useadb" command can
+ read the build number from a connected Android device via ADB.

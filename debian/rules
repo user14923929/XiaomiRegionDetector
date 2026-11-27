@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+
+export PYBUILD_NAME=xrd
+LIB = debian/xiaomi-region-detector/usr/lib/python3/dist-packages/xrd
+
+%:
+	dh $@ --with python3
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+	cd cli && python3 -m unittest discover -s tests
+
+override_dh_auto_install:
+	install -d $(LIB)
+	install -m 644 cli/src/xrd/*.py $(LIB)/
+	install -m 644 core/regions.json $(LIB)/regions.json
+	install -d debian/xiaomi-region-detector/usr/bin
+	printf '%s\n' '#!/usr/bin/python3' 'import sys' 'from xrd.cli import main' 'sys.exit(main())' \
+		> debian/xiaomi-region-detector/usr/bin/xrd
+	chmod 755 debian/xiaomi-region-detector/usr/bin/xrd
