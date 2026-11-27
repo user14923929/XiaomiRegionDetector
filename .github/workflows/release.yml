@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    name: Build .deb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version from tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sed -i "s/^__version__ = .*/__version__ = \"${VERSION}\"/" cli/src/xrd/__init__.py
+          sed -i "s/^version = .*/version = \"${VERSION}\"/" cli/pyproject.toml
+          sed -i "1s/(.*)/(${VERSION}-1)/" debian/changelog
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debhelper dh-python python3-all
+
+      - name: Build package (runs the tests)
+        run: |
+          dpkg-buildpackage -us -uc -b
+          mkdir -p out && mv ../xiaomi-region-detector_*_all.deb out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: out/*.deb
+
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.5"
+
+      - name: Build APK
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          XRD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          XRD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          XRD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # gradle.properties pins a local JDK path; use the runner's JDK 17 instead.
+          OPTS="-Dorg.gradle.java.home=$JAVA_HOME -PxrdVersion=$VERSION"
+          gradle $OPTS testDebugUnitTest
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export XRD_KEYSTORE="$RUNNER_TEMP/release.jks"
+            gradle $OPTS assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../xrd-$VERSION.apk"
+          else
+            echo "No signing secrets set: building a debug-signed APK."
+            gradle $OPTS assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../xrd-$VERSION-debug.apk"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: xrd-*.apk
+
+  release:
+    name: Publish GitHub release
+    needs: [deb, apk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

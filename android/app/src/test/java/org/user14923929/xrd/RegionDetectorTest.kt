@@ -1,4 +1,4 @@
-package org.xrd.app
+package org.user14923929.xrd
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail

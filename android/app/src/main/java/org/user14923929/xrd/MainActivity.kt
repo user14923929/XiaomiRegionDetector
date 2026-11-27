@@ -1,4 +1,4 @@
-package org.xrd.app
+package org.user14923929.xrd
 
 import android.app.Activity
 import android.content.Intent

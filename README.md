@@ -112,7 +112,7 @@ The source is [`assets/icon.svg`](assets/icon.svg).
 
 ```bash
 cd android
-gradle wrapper        # once, to generate gradlew
+gradle wrapper --gradle-version 8.5   # once; AGP 8.2 does not work with Gradle 9
 ./gradlew assembleDebug
 ./gradlew test
 ```
@@ -129,6 +129,20 @@ The app has no network permission, ads, accounts or telemetry.
 On start the app checks `Build.MANUFACTURER`. If it equals `Xiaomi`
 (case-insensitive) the app runs. Otherwise it shows an "Unsupported device"
 screen and closes with `finish()`. No other property is checked.
+
+## Releases (GitHub Actions)
+
+Pushing a tag like `v1.0.1` builds a `.deb` and an APK and attaches them to a GitHub release:
+
+```bash
+git tag v1.0.1 && git push origin v1.0.1
+```
+
+The version is taken from the tag. The APK is signed when these repository secrets exist:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Without them a debug-signed APK is published instead.
+
+The Android application ID is `org.user14923929.xrd`.
 
 ## Limitations
 

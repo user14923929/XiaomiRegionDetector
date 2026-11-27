@@ -1,4 +1,4 @@
-package org.xrd.app
+package org.user14923929.xrd
 
 /** Result of a successful detection. */
 data class Detection(val build: String, val code: String, val region: String)
