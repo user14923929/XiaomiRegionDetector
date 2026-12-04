@@ -38,6 +38,11 @@ class UnknownRegionError(ValueError):
         self.code = code
 
 
+def looks_like_build(value: str) -> bool:
+    """True if ``value`` has the Xiaomi build number format (region not checked)."""
+    return bool(_BUILD_RE.match((value or "").strip().upper()))
+
+
 def _regions_path() -> Path:
     here = Path(__file__).resolve()
     packaged = here.with_name("regions.json")  # installed wheel

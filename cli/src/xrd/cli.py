@@ -2,7 +2,7 @@ import argparse
 import sys
 from typing import List, Optional
 
-from . import __version__, adb
+from . import __version__, adb, fastboot
 from .detector import BuildFormatError, UnknownRegionError, detect
 
 TITLE = "Xiaomi Region Detector"
@@ -38,6 +38,33 @@ def _cmd_useadb(args: argparse.Namespace) -> int:
         build = adb.get_build_number(exe, dev.serial)
     except adb.AdbError as exc:
         print(f"Error: {exc}", file=sys.stderr)
+        if "No device connected" in str(exc) and fastboot.devices_in_fastboot(args.path):
+            print(
+                "Note: a device in fastboot mode was found. The build number cannot be "
+                "read reliably from fastboot; boot the device into Android and try again, "
+                "or try: xrd usefastboot",
+                file=sys.stderr,
+            )
+        return 1
+    return _decode_and_print(build)
+
+
+def _cmd_usefastboot(args: argparse.Namespace) -> int:
+    try:
+        exe = fastboot.find_fastboot(args.path)
+        dev = fastboot.select_device(fastboot.list_devices(exe), args.serial)
+        variables = fastboot.getvar_all(exe, dev.serial)
+    except fastboot.FastbootError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    build = fastboot.find_build_number(variables)
+    if build is None:
+        print(
+            f"Error: the bootloader reported {len(variables)} variables, but none of them "
+            "is a Xiaomi build number. Fastboot does not expose the Android build number "
+            "on most devices. Boot into Android and use: xrd useadb",
+            file=sys.stderr,
+        )
         return 1
     return _decode_and_print(build)
 
@@ -58,6 +85,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_adb.add_argument("--path", help="path to the adb executable (default: search PATH)")
     p_adb.add_argument("--serial", "-s", help="device serial number (needed if several devices are connected)")
     p_adb.set_defaults(func=_cmd_useadb)
+
+    p_fb = sub.add_parser(
+        "usefastboot",
+        help="look for a build number in the variables of a device in fastboot mode (best effort)",
+    )
+    p_fb.add_argument("--path", help="path to the fastboot executable (default: search PATH)")
+    p_fb.add_argument("--serial", "-s", help="device serial number (needed if several devices are connected)")
+    p_fb.set_defaults(func=_cmd_usefastboot)
     return parser
 
 

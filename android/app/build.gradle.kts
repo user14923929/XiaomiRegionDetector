@@ -12,7 +12,7 @@ android {
         minSdk = 21
         targetSdk = 34
         // CI passes -PxrdVersion=<tag without "v">; local builds use the default.
-        val xrdVersion = (project.findProperty("xrdVersion") as String?) ?: "1.0.0"
+        val xrdVersion = (project.findProperty("xrdVersion") as String?) ?: "1.1.0"
         val parts = xrdVersion.split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0)
         versionName = xrdVersion
         versionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]

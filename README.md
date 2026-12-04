@@ -90,13 +90,27 @@ Handled errors: ADB not found, no device, several devices (they are listed),
 cd packaging/aur && makepkg -si
 
 # Debian / Ubuntu (run from the repository root)
-sudo apt install debhelper dh-python python3-all
+sudo apt install build-essential debhelper dh-python python3-all
 dpkg-buildpackage -us -uc -b
-sudo apt install ../xiaomi-region-detector_1.0.0-1_all.deb
+sudo apt install ../xiaomi-region-detector_1.1.0-1_all.deb
 ```
 
 Before publishing, replace `sha256sums=('SKIP')` in the PKGBUILD (`updpkgsums`)
 and the placeholder maintainer e-mail in `PKGBUILD` and `debian/`.
+
+### Fastboot (best effort)
+
+```bash
+xrd usefastboot                      # fastboot from PATH
+xrd usefastboot --path "/path/to/fastboot"
+xrd usefastboot --serial SERIAL
+```
+
+Runs only `fastboot devices` and `fastboot getvar all` (read-only) and looks for a
+value in the Xiaomi build number format. **Standard fastboot variables do not
+contain the Android build number**, so on most devices this reports that nothing
+was found. Use `xrd useadb` with the device booted into Android instead.
+If `xrd useadb` finds no device but one is in fastboot mode, it says so.
 
 ### Tests
 
@@ -146,6 +160,7 @@ The Android application ID is `org.user14923929.xrd`.
 
 ## Limitations
 
+- `xrd usefastboot` works only if the bootloader reports a build number (most do not).
 - Only the standard Xiaomi stable build format is parsed (`V…` for MIUI,
   `OS…` for HyperOS). Other formats (dev/beta builds, custom ROMs) are rejected.
 - Only the region codes in the table above are known. Others are reported as unknown.

@@ -1,6 +1,6 @@
 # Maintainer: user14923929 <user14923929@users.noreply.github.com>
 pkgname=xiaomi-region-detector
-pkgver=1.0.0
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="Detect the firmware region of a Xiaomi device from its build number (CLI)"
 arch=('any')
